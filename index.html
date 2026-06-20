@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CV Pro Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{--primary:#2563eb;--bg:#f8fafc;--card:#fff;--text:#1e293b;--text-light:#64748b;--border:#e2e8f0;--shadow:0 4px 6px -1px rgba(0,0,0,0.1);--shadow-lg:0 10px 15px -3px rgba(0,0,0,0.1);--r:12px;--rs:8px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+.landing-page{min-height:100vh;display:flex;flex-direction:column}
+.landing-nav{display:flex;justify-content:space-between;align-items:center;padding:1.5rem 5%;position:fixed;top:0;width:100%;background:rgba(255,255,255,0.95);backdrop-filter:blur(10px);z-index:1000;box-shadow:0 1px 3px rgba(0,0,0,0.05)}
+.logo{font-size:1.5rem;font-weight:800;color:var(--primary);display:flex;align-items:center;gap:0.5rem}
+.nav-links{display:flex;gap:2rem;align-items:center}
+.nav-links a{text-decoration:none;color:var(--text);font-weight:500}
+.lang-selector{padding:0.5rem 1rem;border:2px solid var(--border);border-radius:var(--rs);background:var(--card);cursor:pointer;font-weight:500}
+.hero{flex:1;display:flex;align-items:center;padding:8rem 5% 4rem;gap:4rem;max-width:1400px;margin:0 auto;width:100%}
+.hero-content{flex:1}
+.hero-badge{display:inline-flex;align-items:center;gap:0.5rem;background:#dbeafe;color:var(--primary);padding:0.5rem 1rem;border-radius:50px;font-size:0.875rem;font-weight:600;margin-bottom:1.5rem}
+.hero h1{font-size:3.5rem;font-weight:800;line-height:1.1;margin-bottom:1.5rem}
+.hero h1 span{background:linear-gradient(135deg,var(--primary),#7c3aed);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:1.25rem;color:var(--text-light);margin-bottom:2rem;max-width:500px}
+.hero-buttons{display:flex;gap:1rem;margin-bottom:3rem}
+.btn{padding:1rem 2rem;border-radius:var(--rs);font-weight:600;font-size:1rem;cursor:pointer;transition:all 0.3s;border:none;display:inline-flex;align-items:center;gap:0.5rem;text-decoration:none}
+.btn-primary{background:var(--primary);color:white;box-shadow:0 4px 14px rgba(37,99,235,0.4)}
+.btn-primary:hover{background:#1d4ed8;transform:translateY(-2px)}
+.btn-outline{background:transparent;color:var(--text);border:2px solid var(--border)}
+.btn-outline:hover{border-color:var(--primary);color:var(--primary)}
+.hero-stats{display:flex;gap:2.5rem}
+.stat{text-align:center}
+.stat-number{font-size:2rem;font-weight:800;color:var(--primary)}
+.stat-label{font-size:0.875rem;color:var(--text-light)}
+.hero-visual{flex:1;display:flex;justify-content:center;align-items:center}
+.cv-preview-card{width:320px;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow-lg);padding:2rem;transform:rotate(-3deg);position:relative}
+.cv-preview-card::before{content:'';position:absolute;top:-10px;left:10px;right:-10px;bottom:10px;background:linear-gradient(135deg,#dbeafe,#e0e7ff);border-radius:var(--r);z-index:-1}
+.cv-header-preview{display:flex;gap:1rem;margin-bottom:1.5rem}
+.cv-avatar{width:60px;height:60px;background:linear-gradient(135deg,var(--primary),#7c3aed);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:1.25rem}
+.cv-name-preview{height:16px;width:120px;background:var(--text);border-radius:4px;margin-bottom:0.5rem}
+.cv-line{height:8px;background:var(--border);border-radius:4px;margin-bottom:0.5rem}
+.cv-line.short{width:60%}
+.features-section,.templates-preview{padding:5rem 5%}
+.features-section{background:white}
+.templates-preview{background:var(--bg)}
+.section-title{text-align:center;font-size:2.5rem;font-weight:800;margin-bottom:1rem}
+.section-subtitle{text-align:center;color:var(--text-light);font-size:1.125rem;margin-bottom:3rem}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:2rem;max-width:1200px;margin:0 auto}
+.feature-card{background:var(--bg);padding:2rem;border-radius:var(--r);transition:all 0.3s;border:1px solid var(--border)}
+.feature-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg);border-color:var(--primary)}
+.feature-icon{width:50px;height:50px;background:linear-gradient(135deg,#dbeafe,#e0e7ff);border-radius:var(--rs);display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:1.25rem;margin-bottom:1rem}
+.feature-card h3{font-size:1.25rem;margin-bottom:0.5rem}
+.feature-card p{color:var(--text-light);font-size:0.95rem}
+.templates-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem;max-width:1200px;margin:0 auto}
+.template-thumb{background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);transition:all 0.3s;cursor:pointer;border:2px solid transparent}
+.template-thumb:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg);border-color:var(--primary)}
+.template-thumb-inner{height:280px;padding:1rem;position:relative}
+.template-mini{height:100%;border-radius:var(--rs);overflow:hidden;position:relative}
+.template-overlay{position:absolute;inset:0;background:rgba(37,99,235,0.9);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 0.3s}
+.template-thumb:hover .template-overlay{opacity:1}
+.template-overlay span{color:white;font-weight:600}
+.template-name{padding:1rem;text-align:center;font-weight:600;border-top:1px solid var(--border)}
+.cta-section{padding:5rem 5%;background:linear-gradient(135deg,#1e293b,#0f172a);text-align:center;color:white}
+.cta-section h2{font-size:2.5rem;margin-bottom:1rem}
+.cta-section p{color:#94a3b8;font-size:1.125rem;margin-bottom:2rem}
+.footer{background:var(--text);color:white;padding:2rem 5%;text-align:center}
+.app-container{display:none;min-height:100vh}
+.app-container.active{display:flex}
+.app-sidebar{width:320px;background:var(--card);border-right:1px solid var(--border);height:100vh;position:fixed;left:0;top:0;overflow-y:auto;padding:1.5rem;z-index:100}
+.app-sidebar-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+.app-sidebar-header h2{font-size:1.25rem;display:flex;align-items:center;gap:0.5rem}
+.sidebar-section{margin-bottom:1.5rem}
+.sidebar-section-title{font-size:0.75rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-light);margin-bottom:0.75rem;font-weight:600}
+.sidebar-nav{display:flex;flex-direction:column;gap:0.25rem}
+.sidebar-nav-item{padding:0.75rem 1rem;border-radius:var(--rs);cursor:pointer;display:flex;align-items:center;gap:0.75rem;transition:all 0.2s;font-size:0.95rem;border:none;background:none;width:100%;text-align:left;color:var(--text)}
+.sidebar-nav-item:hover{background:var(--bg)}
+.sidebar-nav-item.active{background:#dbeafe;color:var(--primary);font-weight:600}
+.sidebar-nav-item i{width:20px;text-align:center}
+.color-palettes{display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem}
+.palette-option{width:100%;aspect-ratio:1;border-radius:var(--rs);cursor:pointer;border:3px solid transparent;transition:all 0.2s;position:relative;overflow:hidden}
+.palette-option:hover{transform:scale(1.1)}
+.palette-option.active{border-color:var(--primary);box-shadow:0 0 0 2px white,0 0 0 4px var(--primary)}
+.palette-preview{width:100%;height:100%;display:flex;flex-direction:column}
+.palette-preview-top{flex:2}
+.palette-preview-bottom{flex:1;background:rgba(0,0,0,0.1)}
+.template-selector{display:grid;grid-template-columns:repeat(2,1fr);gap:0.75rem}
+.template-option{aspect-ratio:3/4;background:var(--bg);border-radius:var(--rs);cursor:pointer;border:2px solid var(--border);transition:all 0.2s;overflow:hidden;position:relative}
+.template-option:hover{border-color:var(--primary)}
+.template-option.active{border-color:var(--primary);box-shadow:0 0 0 2px white,0 0 0 4px var(--primary)}
+.template-option-name{position:absolute;bottom:0;left:0;right:0;padding:0.5rem;background:rgba(0,0,0,0.7);color:white;font-size:0.75rem;text-align:center;font-weight:600}
+.export-buttons{display:flex;flex-direction:column;gap:0.5rem}
+.export-btn{padding:0.75rem;border-radius:var(--rs);border:1px solid var(--border);background:var(--card);cursor:pointer;display:flex;align-items:center;gap:0.75rem;font-size:0.9rem;transition:all 0.2s;color:var(--text)}
+.export-btn:hover{background:var(--bg);border-color:var(--primary);color:var(--primary)}
+.cv-score{background:linear-gradient(135deg,#dbeafe,#e0e7ff);padding:1rem;border-radius:var(--rs);text-align:center}
+.cv-score-value{font-size:2rem;font-weight:800;color:var(--primary)}
+.cv-score-label{font-size:0.875rem;color:var(--text-light)}
+.cv-score-bar{height:6px;background:white;border-radius:3px;margin-top:0.5rem;overflow:hidden}
+.cv-score-fill{height:100%;background:var(--primary);border-radius:3px;transition:width 0.5s ease}
+.app-main{margin-left:320px;flex:1;padding:2rem;min-height:100vh}
+.app-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+.app-header h1{font-size:1.5rem;display:flex;align-items:center;gap:0.75rem}
+.app-header-actions{display:flex;gap:0.75rem}
+.form-section{background:var(--card);border-radius:var(--r);padding:2rem;margin-bottom:1.5rem;box-shadow:var(--shadow);border:1px solid var(--border)}
+.form-section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+.form-section-title{font-size:1.125rem;font-weight:700;display:flex;align-items:center;gap:0.5rem}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}
+.form-group{margin-bottom:1rem}
+.form-group.full-width{grid-column:1/-1}
+.form-label{display:block;font-size:0.875rem;font-weight:600;margin-bottom:0.5rem;color:var(--text)}
+.form-label .tip{font-weight:400;color:var(--text-light);font-size:0.8rem;margin-left:0.25rem}
+.form-input,.form-textarea,.form-select{width:100%;padding:0.75rem 1rem;border:2px solid var(--border);border-radius:var(--rs);font-size:0.95rem;font-family:inherit;transition:all 0.2s;background:var(--card);color:var(--text)}
+.form-input:focus,.form-textarea:focus,.form-select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,0.1)}
+.form-textarea{resize:vertical;min-height:100px}
+.suggestion-chip{display:inline-block;padding:0.35rem 0.75rem;background:#dbeafe;color:var(--primary);border-radius:50px;font-size:0.8rem;margin:0.25rem;cursor:pointer;transition:all 0.2s;border:none}
+.suggestion-chip:hover{background:var(--primary);color:white}
+.suggestions-container{margin-top:0.5rem}
+.suggestions-label{font-size:0.8rem;color:var(--text-light);margin-bottom:0.5rem}
+.dynamic-list{display:flex;flex-direction:column;gap:1rem}
+.list-item{background:var(--bg);border-radius:var(--rs);padding:1rem;border:1px solid var(--border);position:relative}
+.list-item-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem}
+.list-item-number{font-size:0.875rem;font-weight:600;color:var(--primary)}
+.list-item-remove{background:none;border:none;color:#ef4444;cursor:pointer;font-size:1rem;padding:0.25rem}
+.btn-add{padding:0.75rem 1.5rem;background:var(--bg);border:2px dashed var(--border);border-radius:var(--rs);color:var(--primary);font-weight:600;cursor:pointer;transition:all 0.2s;width:100%;display:flex;align-items:center;justify-content:center;gap:0.5rem}
+.btn-add:hover{border-color:var(--primary);background:#dbeafe}
+.preview-container{position:fixed;right:2rem;top:2rem;width:400px;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow-lg);border:1px solid var(--border);overflow:hidden;z-index:50;max-height:calc(100vh - 4rem);overflow-y:auto}
+.preview-header{padding:1rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;background:var(--bg)}
+.preview-header h3{font-size:1rem;display:flex;align-items:center;gap:0.5rem}
+.preview-close{background:none;border:none;cursor:pointer;font-size:1.25rem;color:var(--text-light)}
+.preview-content{padding:1rem;background:#f0f0f0}
+.cv-page{background:white;width:100%;aspect-ratio:210/297;box-shadow:0 2px 8px rgba(0,0,0,0.1);overflow:hidden;position:relative}
+.cv-template-1{font-family:'Inter',sans-serif;display:flex;height:100%}
+.cv-t1-sidebar{width:35%;background:var(--cv-primary,#2563eb);color:white;padding:2rem 1.5rem;display:flex;flex-direction:column;gap:1.5rem}
+.cv-t1-main{flex:1;padding:2rem;display:flex;flex-direction:column;gap:1.5rem}
+.cv-t1-photo{width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,0.2);margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:2rem;border:3px solid rgba(255,255,255,0.3);overflow:hidden}
+.cv-t1-photo img{width:100%;height:100%;object-fit:cover}
+.cv-t1-name{font-size:1.5rem;font-weight:700;text-align:center}
+.cv-t1-title{font-size:0.875rem;opacity:0.9;text-align:center}
+.cv-t1-section-title{font-size:0.75rem;text-transform:uppercase;letter-spacing:0.1em;font-weight:700;margin-bottom:0.75rem;padding-bottom:0.5rem;border-bottom:2px solid rgba(255,255,255,0.3)}
+.cv-t1-main .cv-t1-section-title{color:var(--cv-primary,#2563eb);border-bottom-color:var(--cv-primary,#2563eb)}
+.cv-t1-contact-item{display:flex;align-items:center;gap:0.5rem;font-size:0.8rem;margin-bottom:0.5rem;word-break:break-all}
+.cv-t1-skill-bar{height:6px;background:rgba(255,255,255,0.2);border-radius:3px;margin-top:0.25rem;overflow:hidden}
+.cv-t1-skill-fill{height:100%;background:white;border-radius:3px}
+.cv-t1-skill-name{font-size:0.8rem;margin-bottom:0.25rem}
+.cv-t1-item{margin-bottom:1rem}
+.cv-t1-item-title{font-weight:700;font-size:0.9rem;color:var(--text)}
+.cv-t1-item-subtitle{font-size:0.8rem;color:var(--cv-primary,#2563eb);font-weight:600}
+.cv-t1-item-date{font-size:0.75rem;color:var(--text-light)}
+.cv-t1-item-desc{font-size:0.8rem;color:var(--text-light);margin-top:0.25rem}
+.cv-template-2{font-family:'Inter',sans-serif;padding:2.5rem;display:flex;flex-direction:column;gap:1.5rem}
+.cv-t2-header{text-align:center;padding-bottom:1.5rem;border-bottom:2px solid var(--cv-primary,#1e293b)}
+.cv-t2-name{font-size:2rem;font-weight:800;color:var(--cv-primary,#1e293b);margin-bottom:0.25rem}
+.cv-t2-title{font-size:1rem;color:var(--text-light);margin-bottom:1rem}
+.cv-t2-contact{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;font-size:0.8rem;color:var(--text-light)}
+.cv-t2-contact span{display:flex;align-items:center;gap:0.25rem}
+.cv-t2-section{display:flex;gap:1.5rem}
+.cv-t2-section-title{width:120px;flex-shrink:0;font-size:0.875rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--cv-primary,#1e293b);padding-top:0.25rem}
+.cv-t2-section-content{flex:1}
+.cv-t2-item{margin-bottom:1rem}
+.cv-t2-item-header{display:flex;justify-content:space-between;align-items:baseline}
+.cv-t2-item-title{font-weight:700;font-size:0.9rem}
+.cv-t2-item-date{font-size:0.75rem;color:var(--text-light);white-space:nowrap}
+.cv-t2-item-subtitle{font-size:0.85rem;color:var(--text-light);margin-bottom:0.25rem}
+.cv-t2-item-desc{font-size:0.8rem;color:var(--text-light)}
+.cv-t2-skills{display:flex;flex-wrap:wrap;gap:0.5rem}
+.cv-t2-skill{padding:0.25rem 0.75rem;background:var(--bg);border-radius:50px;font-size:0.8rem}
+.cv-template-3{font-family:'Playfair Display',serif;display:flex;height:100%}
+.cv-t3-header{width:40%;background:var(--cv-primary,#7c3aed);color:white;padding:2rem;display:flex;flex-direction:column;gap:2rem}
+.cv-t3-name{font-size:2rem;font-weight:700;line-height:1.2}
+.cv-t3-title{font-family:'Inter',sans-serif;font-size:0.9rem;opacity:0.9}
+.cv-t3-contact{display:flex;flex-direction:column;gap:0.75rem}
+.cv-t3-contact-item{display:flex;align-items:center;gap:0.75rem;font-family:'Inter',sans-serif;font-size:0.8rem}
+.cv-t3-main{flex:1;padding:2rem;display:flex;flex-direction:column;gap:2rem}
+.cv-t3-section-title{font-size:1.25rem;font-weight:700;color:var(--cv-primary,#7c3aed);margin-bottom:1rem;padding-bottom:0.5rem;border-bottom:2px solid var(--cv-primary,#7c3aed)}
+.cv-t3-item{margin-bottom:1.25rem;font-family:'Inter',sans-serif}
+.cv-t3-item-title{font-weight:700;font-size:0.9rem;color:var(--text)}
+.cv-t3-item-subtitle{font-size:0.85rem;color:var(--cv-primary,#7c3aed);font-weight:600}
+.cv-t3-item-date{font-size:0.75rem;color:var(--text-light);font-style:italic}
+.cv-t3-item-desc{font-size:0.8rem;color:var(--text-light);margin-top:0.5rem;line-height:1.6}
+.cv-t3-skills{display:flex;flex-wrap:wrap;gap:0.5rem}
+.cv-t3-skill{padding:0.35rem 0.75rem;border:1px solid var(--cv-primary,#7c3aed);color:var(--cv-primary,#7c3aed);border-radius:4px;font-size:0.8rem;font-family:'Inter',sans-serif}
+.cv-template-4{font-family:'Roboto Mono',monospace;padding:2rem;background:#0f172a;color:#e2e8f0;height:100%;display:flex;flex-direction:column;gap:1.5rem}
+.cv-t4-header{display:flex;gap:1.5rem;align-items:center;padding-bottom:1.5rem;border-bottom:2px solid var(--cv-primary,#10b981)}
+.cv-t4-photo{width:80px;height:80px;border-radius:12px;background:var(--cv-primary,#10b981);display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:#0f172a;font-weight:700;flex-shrink:0}
+.cv-t4-name{font-size:1.75rem;font-weight:700;color:white}
+.cv-t4-title{font-size:0.9rem;color:var(--cv-primary,#10b981)}
+.cv-t4-contact{display:flex;gap:1rem;flex-wrap:wrap;font-size:0.75rem}
+.cv-t4-contact span{display:flex;align-items:center;gap:0.25rem}
+.cv-t4-section{margin-bottom:1rem}
+.cv-t4-section-title{font-size:0.875rem;font-weight:700;color:var(--cv-primary,#10b981);margin-bottom:0.75rem;text-transform:uppercase;letter-spacing:0.1em}
+.cv-t4-item{margin-bottom:1rem;padding-left:1rem;border-left:2px solid #334155}
+.cv-t4-item-title{font-weight:700;font-size:0.85rem;color:white}
+.cv-t4-item-subtitle{font-size:0.8rem;color:#94a3b8}
+.cv-t4-item-date{font-size:0.7rem;color:var(--cv-primary,#10b981)}
+.cv-t4-item-desc{font-size:0.75rem;color:#94a3b8;margin-top:0.25rem}
+.cv-t4-skills{display:flex;flex-wrap:wrap;gap:0.5rem}
+.cv-t4-skill{padding:0.25rem 0.6rem;background:#1e293b;border:1px solid #334155;border-radius:4px;font-size:0.7rem;color:var(--cv-primary,#10b981)}
+.cv-template-5{font-family:'Playfair Display',serif;padding:2.5rem;background:linear-gradient(135deg,#faf7f2 0%,#fff 100%);height:100%;display:flex;flex-direction:column;gap:1.5rem}
+.cv-t5-header{text-align:center;padding-bottom:1.5rem;border-bottom:1px solid #d4c4a8}
+.cv-t5-name{font-size:2.5rem;font-weight:700;color:var(--cv-primary,#8b6914);letter-spacing:0.05em}
+.cv-t5-title{font-family:'Inter',sans-serif;font-size:1rem;color:#78716c;margin-top:0.5rem;text-transform:uppercase;letter-spacing:0.15em}
+.cv-t5-contact{display:flex;justify-content:center;gap:1.5rem;margin-top:1rem;font-family:'Inter',sans-serif;font-size:0.8rem;color:#78716c}
+.cv-t5-section{display:flex;gap:2rem}
+.cv-t5-section-title{width:100px;font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--cv-primary,#8b6914);text-transform:uppercase;letter-spacing:0.1em;flex-shrink:0}
+.cv-t5-section-content{flex:1;font-family:'Inter',sans-serif}
+.cv-t5-item{margin-bottom:1.25rem}
+.cv-t5-item-title{font-weight:700;font-size:0.9rem;color:var(--text)}
+.cv-t5-item-subtitle{font-size:0.85rem;color:var(--cv-primary,#8b6914)}
+.cv-t5-item-date{font-size:0.75rem;color:#a8a29e;font-style:italic}
+.cv-t5-item-desc{font-size:0.8rem;color:#78716c;margin-top:0.5rem;line-height:1.6}
+.cv-t5-skills{display:flex;flex-wrap:wrap;gap:0.5rem}
+.cv-t5-skill{padding:0.25rem 0.75rem;background:#f5f0e8;border-radius:50px;font-size:0.8rem;color:var(--cv-primary,#8b6914)}
+.toast-container{position:fixed;top:2rem;right:2rem;z-index:3000;display:flex;flex-direction:column;gap:0.5rem}
+.toast{padding:1rem 1.5rem;border-radius:var(--rs);color:white;font-weight:500;display:flex;align-items:center;gap:0.75rem;animation:slideIn 0.3s ease;box-shadow:var(--shadow-lg)}
+.toast.success{background:#10b981}.toast.error{background:#ef4444}.toast.info{background:var(--primary)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;z-index:2000}
+.modal-overlay.active{display:flex}
+.modal{background:var(--card);border-radius:var(--r);padding:2rem;max-width:500px;width:90%;max-height:80vh;overflow-y:auto;box-shadow:var(--shadow-lg)}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+.modal-header h2{font-size:1.25rem}
+.modal-close{background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--text-light)}
+.section-toggle{display:flex;align-items:center;gap:0.5rem;padding:0.5rem;border-radius:var(--rs);cursor:pointer;transition:all 0.2s;font-size:0.9rem}
+.section-toggle:hover{background:var(--bg)}
+.section-toggle input[type="checkbox"]{width:18px;height:18px;cursor:pointer;accent-color:var(--primary)}
+.section-toggle label{cursor:pointer;flex:1}
+.demo-btn{padding:0.5rem 1rem;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:var(--rs);font-size:0.85rem;font-weight:600;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:0.5rem}
+.demo-btn:hover{background:#fde68a}
+.photo-upload{width:100px;height:100px;border-radius:50%;border:3px dashed var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;overflow:hidden;position:relative;background:var(--bg)}
+.photo-upload:hover{border-color:var(--primary)}
+.photo-upload img{width:100%;height:100%;object-fit:cover}
+.photo-upload i{font-size:1.5rem;color:var(--text-light)}
+.photo-upload.has-photo i{display:none}
+.preview-toggle{display:none;position:fixed;bottom:2rem;right:2rem;width:56px;height:56px;border-radius:50%;background:var(--primary);color:white;border:none;box-shadow:var(--shadow-lg);cursor:pointer;z-index:100;font-size:1.25rem;align-items:center;justify-content:center}
+.score-tips{margin-top:0.75rem;font-size:0.8rem}
+.score-tip{display:flex;align-items:center;gap:0.5rem;margin-bottom:0.35rem;color:var(--text-light)}
+.score-tip i{font-size:0.7rem}
+.score-tip.done{color:#10b981}
+.score-tip.done i{color:#10b981}
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--text-light)}
+@media(max-width:1200px){.preview-container{display:none}.app-main{margin-right:0}.preview-toggle{display:flex}}
+@media(max-width:900px){.app-sidebar{width:100%;position:relative;height:auto}.app-main{margin-left:0}.app-container.active{flex-direction:column}.hero{flex-direction:column;text-align:center}.hero h1{font-size:2.5rem}.hero-buttons{justify-content:center}.hero-stats{justify-content:center}.form-grid{grid-template-columns:1fr}}
+</style>
+<base target="_blank">
+</head>
+<body>
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- LANDING PAGE -->
+<div class="landing-page" id="landingPage">
+<nav class="landing-nav">
+<div class="logo"><i class="fas fa-file-signature"></i><span>CV Pro Builder</span></div>
+<div class="nav-links">
+<a href="#features" data-i18n="nav_features">Fonctionnalités</a>
+<a href="#templates" data-i18n="nav_templates">Templates</a>
+<select class="lang-selector" id="landingLangSelector">
+<option value="fr">🇫🇷 Français</option>
+<option value="en">🇬🇧 English</option>
+<option value="ar">🇸🇦 العربية</option>
+</select>
+</div>
+</nav>
+
+<section class="hero">
+<div class="hero-content">
+<div class="hero-badge"><i class="fas fa-sparkles"></i><span data-i18n="hero_badge">Gratuit & Sans inscription</span></div>
+<h1 data-i18n="hero_title">Créez un CV <span>Professionnel</span> en quelques minutes</h1>
+<p data-i18n="hero_subtitle">5 templates modernes, personnalisation complète, export multi-formats. Donnez à votre carrière l'impact qu'elle mérite.</p>
+<div class="hero-buttons">
+<button class="btn btn-primary" onclick="openApp()"><i class="fas fa-magic"></i><span data-i18n="btn_create">Créer mon CV</span></button>
+<button class="btn btn-outline" onclick="scrollToTemplates()"><i class="fas fa-eye"></i><span data-i18n="btn_preview">Voir les templates</span></button>
+</div>
+<div class="hero-stats">
+<div class="stat"><div class="stat-number">5</div><div class="stat-label" data-i18n="stat_templates">Templates</div></div>
+<div class="stat"><div class="stat-number">4</div><div class="stat-label" data-i18n="stat_formats">Formats</div></div>
+<div class="stat"><div class="stat-number">3</div><div class="stat-label" data-i18n="stat_languages">Langues</div></div>
+</div>
+</div>
+<div class="hero-visual">
+<div class="cv-preview-card">
+<div class="cv-header-preview"><div class="cv-avatar">JD</div><div><div class="cv-name-preview"></div><div class="cv-line short"></div><div class="cv-line short"></div></div></div>
+<div class="cv-line"></div><div class="cv-line"></div><div class="cv-line short"></div>
+<div style="margin-top:1rem"><div class="cv-line"></div><div class="cv-line"></div><div class="cv-line short"></div></div>
+</div>
+</div>
+</section>
+
+<section class="features-section" id="features">
+<h2 class="section-title" data-i18n="features_title">Fonctionnalités Puissantes</h2>
+<p class="section-subtitle" data-i18n="features_subtitle">Tout ce dont vous avez besoin pour créer un CV qui se démarque</p>
+<div class="features-grid">
+<div class="feature-card"><div class="feature-icon"><i class="fas fa-palette"></i></div><h3 data-i18n="feat_templates">5 Templates Variés</h3><p data-i18n="feat_templates_desc">Du classique au créatif, trouvez le style qui vous correspond parmi nos designs professionnels.</p></div>
+<div class="feature-card"><div class="feature-icon"><i class="fas fa-paint-brush"></i></div><h3 data-i18n="feat_colors">Palettes de Couleurs</h3><p data-i18n="feat_colors_desc">Personnalisez les couleurs de votre CV avec nos palettes harmonieuses prédéfinies.</p></div>
+<div class="feature-card"><div class="feature-icon"><i class="fas fa-lightbulb"></i></div><h3 data-i18n="feat_suggestions">Suggestions Intelligentes</h3><p data-i18n="feat_suggestions_desc">Des phrases et exemples prêts à l'emploi pour décrire vos compétences et expériences.</p></div>
+<div class="feature-card"><div class="feature-icon"><i class="fas fa-chart-line"></i></div><h3 data-i18n="feat_score">Score & Conseils</h3><p data-i18n="feat_score_desc">Évaluez la qualité de votre CV et recevez des conseils personnalisés pour l'améliorer.</p></div>
+<div class="feature-card"><div class="feature-icon"><i class="fas fa-download"></i></div><h3 data-i18n="feat_export">Multi-Formats</h3><p data-i18n="feat_export_desc">Exportez en PDF, Word, PNG ou partagez une version web de votre CV.</p></div>
+<div class="feature-card"><div class="feature-icon"><i class="fas fa-language"></i></div><h3 data-i18n="feat_multilang">Multi-Langues</h3><p data-i18n="feat_multilang_desc">Créez votre CV en Français, Anglais ou Arabe avec une interface adaptée.</p></div>
+</div>
+</section>
+
+<section class="templates-preview" id="templates">
+<h2 class="section-title" data-i18n="templates_title">Nos Templates</h2>
+<p class="section-subtitle" data-i18n="templates_subtitle">Choisissez parmi 5 designs professionnels pour tous les profils</p>
+<div class="templates-grid" id="templatesGrid"></div>
+</section>
+
+<section class="cta-section">
+<h2 data-i18n="cta_title">Prêt à créer votre CV ?</h2>
+<p data-i18n="cta_subtitle">Commencez gratuitement dès maintenant. Aucune inscription requise.</p>
+<button class="btn btn-primary" onclick="openApp()" style="font-size:1.1rem;padding:1.25rem 2.5rem"><i class="fas fa-rocket"></i><span data-i18n="btn_create_now">Créer mon CV maintenant</span></button>
+</section>
+
+<footer class="footer"><p>© 2026 CV Pro Builder. <span data-i18n="footer_text">Tous droits réservés.</span></p></footer>
+</div>
+
+<!-- APP -->
+<div class="app-container" id="appContainer">
+<aside class="app-sidebar">
+<div class="app-sidebar-header">
+<h2><i class="fas fa-file-signature"></i> CV Pro</h2>
+<button class="btn" style="padding:0.5rem" onclick="backToLanding()"><i class="fas fa-arrow-left"></i></button>
+</div>
+
+<div class="sidebar-section">
+<div class="cv-score">
+<div class="cv-score-value" id="cvScoreValue">0</div>
+<div class="cv-score-label" data-i18n="score_label">Score CV</div>
+<div class="cv-score-bar"><div class="cv-score-fill" id="cvScoreBar" style="width:0%"></div></div>
+<div class="score-tips" id="scoreTips"></div>
+</div>
+</div>
+
+<div class="sidebar-section">
+<div class="sidebar-section-title" data-i18n="sidebar_sections">Sections</div>
+<div class="sidebar-nav" id="sectionsNav"></div>
+</div>
+
+<div class="sidebar-section">
+<div class="sidebar-section-title" data-i18n="sidebar_templates">Template</div>
+<div class="template-selector" id="templateSelector"></div>
+</div>
+
+<div class="sidebar-section">
+<div class="sidebar-section-title" data-i18n="sidebar_colors">Couleurs</div>
+<div class="color-palettes" id="colorPalettes"></div>
+</div>
+
+<div class="sidebar-section">
+<div class="sidebar-section-title" data-i18n="sidebar_language">Langue</div>
+<select class="form-select" id="appLangSelector">
+<option value="fr">🇫🇷 Français</option>
+<option value="en">🇬🇧 English</option>
+<option value="ar">🇸🇦 العربية</option>
+</select>
+</div>
+
+<div class="sidebar-section">
+<div class="sidebar-section-title" data-i18n="sidebar_export">Exporter</div>
+<div class="export-buttons">
+<button class="export-btn" onclick="exportPDF()"><i class="fas fa-file-pdf"></i><span data-i18n="export_pdf">PDF</span></button>
+<button class="export-btn" onclick="exportWord()"><i class="fas fa-file-word"></i><span data-i18n="export_word">Word (.docx)</span></button>
+<button class="export-btn" onclick="exportImage()"><i class="fas fa-image"></i><span data-i18n="export_image">Image (PNG)</span></button>
+<button class="export-btn" onclick="exportJSON()"><i class="fas fa-save"></i><span data-i18n="export_save">Sauvegarder</span></button>
+<button class="export-btn" onclick="importJSON()"><i class="fas fa-upload"></i><span data-i18n="export_load">Charger</span></button>
+</div>
+</div>
+</aside>
+
+<main class="app-main">
+<div class="app-header">
+<h1><i class="fas fa-pen-to-square"></i> <span data-i18n="editor_title">Éditeur de CV</span></h1>
+<div class="app-header-actions">
+<button class="demo-btn" onclick="loadDemoData()"><i class="fas fa-lightbulb"></i><span data-i18n="btn_demo">Exemple</span></button>
+<button class="btn btn-primary" onclick="togglePreview()"><i class="fas fa-eye"></i><span data-i18n="btn_preview_cv">Aperçu</span></button>
+</div>
+</div>
+
+<div class="form-section" id="section-personal">
+<div class="form-section-header"><h3 class="form-section-title"><i class="fas fa-user"></i> <span data-i18n="section_personal">Informations Personnelles</span></h3></div>
+<div class="form-grid">
+<div class="form-group"><label class="form-label" data-i18n="label_photo">Photo</label><div class="photo-upload" id="photoUpload" onclick="document.getElementById('photoInput').click()"><i class="fas fa-camera"></i><img id="photoPreview" style="display:none"></div><input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(event)"></div>
+<div class="form-group"><label class="form-label" data-i18n="label_firstname">Prénom <span class="tip">*</span></label><input type="text" class="form-input" id="firstName" data-field="firstName" placeholder="Jean"></div>
+<div class="form-group"><label class="form-label" data-i18n="label_lastname">Nom <span class="tip">*</span></label><input type="text" class="form-input" id="lastName" data-field="lastName" placeholder="Dupont"></div>
+<div class="form-group full-width"><label class="form-label" data-i18n="label_title">Titre professionnel <span class="tip">ex: Développeur Web Full Stack</span></label><input type="text" class="form-input" id="jobTitle" data-field="jobTitle" placeholder="Développeur Web Full Stack"><div class="suggestions-container"><div class="suggestions-label" data-i18n="suggestions">Suggestions :</div><div id="titleSuggestions"></div></div></div>
+<div class="form-group"><label class="form-label" data-i18n="label_email">Email</label><input type="email" class="form-input" id="email" data-field="email" placeholder="jean.dupont@email.com"></div>
+<div class="form-group"><label class="form-label" data-i18n="label_phone">Téléphone</label><input type="tel" class="form-input" id="phone" data-field="phone" placeholder="+33 6 12 34 56 78"></div>
+<div class="form-group"><label class="form-label" data-i18n="label_address">Adresse</label><input type="text" class="form-input" id="address" data-field="address" placeholder="Paris, France"></div>
+<div class="form-group"><label class="form-label" data-i18n="label_website">Site Web / Portfolio</label><input type="url" class="form-input" id="website" data-field="website" placeholder="www.monsite.com"></div>
+<div class="form-group"><label class="form-label" data-i18n="label_linkedin">LinkedIn</label><input type="url" class="form-input" id="linkedin" data-field="linkedin" placeholder="linkedin.com/in/jeandupont"></div>
+<div class="form-group"><label class="form-label" data-i18n="label_github">GitHub</label><input type="url" class="form-input" id="github" data-field="github" placeholder="github.com/jeandupont"></div>
+</div>
+</div>
+
+<div class="form-section" id="section-profile">
+<div class="form-section-header"><h3 class="form-section-title"><i class="fas fa-id-card"></i> <span data-i18n="section_profile">Profil / Résumé</span></h3></div>
+<div class="form-group full-width">
+<label class="form-label" data-i18n="label_summary">Résumé professionnel <span class="tip">3-4 lignes maximum</span></label>
+<textarea class="form-textarea" id="summary" data-field="summary" rows="4" placeholder="Décrivez brièvement votre profil professionnel..."></textarea>
+<div class="suggestions-container"><div class="suggestions-label" data-i18n="suggestions">Suggestions :</div><div id="summarySuggestions"></div></div>
+</div>
+</div>
+
+<div class="form-section" id="section-experience">
+<div class="form-section-header"><h3 class="form-section-title"><i class="fas fa-briefcase"></i> <span data-i18n="section_experience">Expériences Professionnelles</span></h3></div>
+<div class="dynamic-list" id="experienceList"></div>
+<button class="btn-add" onclick="addExperience()"><i class="fas fa-plus"></i><span data-i18n="btn_add_experience">Ajouter une expérience</span></button>
+</div>
+
+<div class="form-section" id="section-education">
+<div class="form-section-header"><h3 class="form-section-title"><i class="fas fa-graduation-cap"></i> <span data-i18n="section_education">Formation / Diplômes</span></h3></div>
+<div class="dynamic-list" id="educationList"></div>
+<button class="btn-add" onclick="addEducation()"><i class="fas fa-plus"></i><span data-i18n="btn_add_education">Ajouter une formation</span></button>
+</div>
+
+<div class="form-section" id="section-skills">
+<div class="form-section-header"><h3 class="form-section-title"><i class="fas fa-code"></i> <span data-i18n="section_skills">Compétences Techniques</span></h3></div>
+<div class="form-group full-width">
+<label class="form-label" data-i18n="label_skills">Compétences <span class="tip">séparées par des virgules</span></label>
+<input type="text" class="form-input" id="skills" data-field="skills" placeholder="JavaScript, React, Node.js, Python, SQL...">
+<div class="suggestions-container"><div class="suggestions-label" data-i18n="suggestions">Suggestions :</div><div id="skillsSuggestions"></div></div>
+</div>
+</div>
+
+<div class="form-section" id="section-languages">
+<div class="form-section-header"><h3 class="form-section-title"><i class="fas fa-globe"></i> <span data-i18n="section_languages">Langues</span></h3></div>
+<div class="dynamic-list" id="languagesList"></div>
+<button class="btn-add" onclick="addLanguage()"><i class="fas fa-plus"></i><span data-i18n="btn_add_language">Ajouter une langue</span></button>
+</div>
+
+<div class="form-section" id="section-certifications">
+<div class="form-section-header"><h3 class="form-section-title"><i class="fas fa-certificate"></i> <span data-i18n="section_certifications">Certifications</span></h3></div>
+<div class="dynamic-list" id="certificationsList"></div>
+<button class="btn-add" onclick="addCertification()"><i class="fas fa-plus"></i><span data-i18n="btn_add_certification">Ajouter une certification</span></button>
+</div>
+
+<div class="form-section" id="section-projects">
+<div class="form-section-header"><h3 class="form-section-title"><i class="fas fa-folder-open"></i> <span data-i18n="section_projects">Projets Personnels</span></h3></div>
+<div class="dynamic-list" id="projectsList"></div>
+<button class="btn-add" onclick="addProject()"><i class="fas fa-plus"></i><span data-i18n="btn_add_project">Ajouter un projet</span></button>
+</div>
+
+<div class="form-section" id="section-interests">
+<div class="form-section-header"><h3 class="form-section-title"><i class="fas fa-heart"></i> <span data-i18n="section_interests">Centres d'intérêt</span></h3></div>
+<div class="form-group full-width">
+<label class="form-label" data-i18n="label_interests">Intérêts <span class="tip">séparés par des virgules</span></label>
+<input type="text" class="form-input" id="interests" data-field="interests" placeholder="Photographie, Voyage, Musique, Sport...">
+</div>
+</div>
+
+<div class="form-section" id="section-references">
+<div class="form-section-header"><h3 class="form-section-title"><i class="fas fa-users"></i> <span data-i18n="section_references">Références</span></h3></div>
+<div class="dynamic-list" id="referencesList"></div>
+<button class="btn-add" onclick="addReference()"><i class="fas fa-plus"></i><span data-i18n="btn_add_reference">Ajouter une référence</span></button>
+</div>
+
+<div class="form-section" id="section-social">
+<div class="form-section-header"><h3 class="form-section-title"><i class="fas fa-share-nodes"></i> <span data-i18n="section_social">Réseaux Sociaux</span></h3></div>
+<div class="form-grid">
+<div class="form-group"><label class="form-label">Twitter / X</label><input type="url" class="form-input" id="twitter" data-field="twitter" placeholder="@votreprofil"></div>
+<div class="form-group"><label class="form-label">Instagram</label><input type="url" class="form-input" id="instagram" data-field="instagram" placeholder="@votreprofil"></div>
+</div>
+</div>
+</main>
+</div>
+
+<div class="preview-container" id="previewContainer">
+<div class="preview-header">
+<h3><i class="fas fa-eye"></i> <span data-i18n="preview_title">Aperçu en direct</span></h3>
+<button class="preview-close" onclick="togglePreview()">&times;</button>
+</div>
+<div class="preview-content"><div class="cv-page" id="cvPreview"></div></div>
+</div>
+
+<button class="preview-toggle" id="previewToggle" onclick="togglePreview()"><i class="fas fa-eye"></i></button>
+
+<div class="modal-overlay" id="importModal">
+<div class="modal">
+<div class="modal-header"><h2 data-i18n="modal_import">Charger un CV</h2><button class="modal-close" onclick="closeImportModal()">&times;</button></div>
+<p data-i18n="modal_import_desc">Sélectionnez un fichier JSON précédemment sauvegardé.</p>
+<input type="file" id="importFileInput" accept=".json" style="margin-top:1rem;width:100%">
+<div style="margin-top:1.5rem;display:flex;gap:0.5rem;justify-content:flex-end">
+<button class="btn btn-outline" onclick="closeImportModal()" data-i18n="btn_cancel">Annuler</button>
+<button class="btn btn-primary" onclick="confirmImport()" data-i18n="btn_import">Charger</button>
+</div>
+</div>
+</div>
+
+<script>
+{
+const container=document.getElementById("toastContainer");
+const toast=document.createElement("div");
+toast.className=`toast ${type}`;
+toast.innerHTML=`<i class="fas ${type==='success'?'fa-check-circle':type==='error'?'fa-exclamation-circle':'fa-info-circle'}"></i> ${message}`;
+container.appendChild(toast);
+setTimeout(()=>{toast.style.animation="slideIn 0.3s ease reverse";setTimeout(()=>toast.remove(),300);},3000);
+}
+
+function exportPDF(){
+const element=document.getElementById("cvPreview");
+html2canvas(element,{scale:2}).then(canvas=>{
+const imgData=canvas.toDataURL('image/png');
+const pdf=new jspdf.jsPDF('p','mm','a4');
+const pdfWidth=pdf.internal.pageSize.getWidth();
+const pdfHeight=(canvas.height*pdfWidth)/canvas.width;
+pdf.addImage(imgData,'PNG',0,0,pdfWidth,pdfHeight);
+pdf.save('mon-cv.pdf');
+showToast("PDF exporté avec succès !","success");
+});
+}
+
+function exportWord(){
+const d=state.data;
+let html=`<html><head><meta charset="UTF-8"><style>body{font-family:Arial,sans-serif;line-height:1.6;max-width:800px;margin:0 auto;padding:2rem}h1{color:#2563eb}h2{border-bottom:2px solid #2563eb;padding-bottom:0.5rem;color:#2563eb}.section{margin-bottom:1.5rem}.item{margin-bottom:1rem}.title{font-weight:bold}.subtitle{color:#666}.date{font-size:0.9rem;color:#999}</style></head><body>`;
+html+=`<h1>${d.firstName} ${d.lastName}</h1>`;
+if(d.jobTitle)html+=`<p style="font-size:1.2rem;color:#666;margin-top:-0.5rem">${d.jobTitle}</p>`;
+html+=`<div class="section">`;
+if(d.email)html+=`<p>${d.email}</p>`;
+if(d.phone)html+=`<p>${d.phone}</p>`;
+if(d.address)html+=`<p>${d.address}</p>`;
+if(d.website)html+=`<p>${d.website}</p>`;
+if(d.linkedin)html+=`<p>${d.linkedin}</p>`;
+html+=`</div>`;
+if(d.summary)html+=`<div class="section"><h2>Profil</h2><p>${d.summary}</p></div>`;
+if(d.experience?.length>0){
+html+=`<div class="section"><h2>Expérience</h2>`;
+d.experience.forEach(e=>{
+html+=`<div class="item"><div class="title">${e.title}</div><div class="subtitle">${e.company}${e.location?`, ${e.location}`:""}</div><div class="date">${e.startDate} - ${e.endDate}</div>${e.description?`<p>${e.description}</p>`:""}</div>`;
+});
+html+=`</div>`;
+}
+if(d.education?.length>0){
+html+=`<div class="section"><h2>Formation</h2>`;
+d.education.forEach(e=>{
+html+=`<div class="item"><div class="title">${e.degree}</div><div class="subtitle">${e.school}${e.location?`, ${e.location}`:""}</div><div class="date">${e.startDate} - ${e.endDate}</div>${e.description?`<p>${e.description}</p>`:""}</div>`;
+});
+html+=`</div>`;
+}
+if(d.skills)html+=`<div class="section"><h2>Compétences</h2><p>${d.skills}</p></div>`;
+if(d.languages?.length>0){
+html+=`<div class="section"><h2>Langues</h2>`;
+d.languages.forEach(l=>{html+=`<p>${l.name} - ${l.level}</p>`;});
+html+=`</div>`;
+}
+if(d.certifications?.length>0){
+html+=`<div class="section"><h2>Certifications</h2>`;
+d.certifications.forEach(c=>{html+=`<p>${c.name} - ${c.issuer} (${c.date})</p>`;});
+html+=`</div>`;
+}
+if(d.projects?.length>0){
+html+=`<div class="section"><h2>Projets</h2>`;
+d.projects.forEach(p=>{html+=`<div class="item"><div class="title">${p.name}</div>${p.description?`<p>${p.description}</p>`:""}${p.link?`<p>${p.link}</p>`:""}</div>`;});
+html+=`</div>`;
+}
+if(d.interests)html+=`<div class="section"><h2>Intérêts</h2><p>${d.interests}</p></div>`;
+if(d.references?.length>0){
+html+=`<div class="section"><h2>Références</h2>`;
+d.references.forEach(r=>{html+=`<p>${r.name} - ${r.title}, ${r.company} (${r.contact})</p>`;});
+html+=`</div>`;
+}
+html+=`</body></html>`;
+
+const blob=new Blob([html],{type:'application/msword'});
+const url=URL.createObjectURL(blob);
+const a=document.createElement('a');
+a.href=url;
+a.download='mon-cv.doc';
+a.click();
+URL.revokeObjectURL(url);
+showToast("Word exporté avec succès !","success");
+}
+
+function exportImage(){
+const element=document.getElementById("cvPreview");
+html2canvas(element,{scale:2}).then(canvas=>{
+const link=document.createElement('a');
+link.download='mon-cv.png';
+link.href=canvas.toDataURL('image/png');
+link.click();
+showToast("Image exportée avec succès !","success");
+});
+}
+
+function exportJSON(){
+const dataStr=JSON.stringify(state,null,2);
+const blob=new Blob([dataStr],{type:'application/json'});
+const url=URL.createObjectURL(blob);
+const a=document.createElement('a');
+a.href=url;
+a.download='mon-cv.json';
+a.click();
+URL.revokeObjectURL(url);
+showToast("CV sauvegardé avec succès !","success");
+}
+
+function importJSON(){
+document.getElementById("importModal").classList.add("active");
+}
+
+function closeImportModal(){
+document.getElementById("importModal").classList.remove("active");
+}
+
+function confirmImport(){
+const fileInput=document.getElementById("importFileInput");
+const file=fileInput.files[0];
+if(!file){showToast("Veuillez sélectionner un fichier","error");return;}
+const reader=new FileReader();
+reader.onload=e=>{
+try{
+const loadedState=JSON.parse(e.target.result);
+state=loadedState;
+updateUI();
+renderCV();
+closeImportModal();
+showToast("CV chargé avec succès !","success");
+}catch(err){
+showToast("Erreur lors du chargement du fichier","error");
+}
+};
+reader.readAsText(file);
+}
+
+function updateUI(){
+document.getElementById("firstName").value=state.data.firstName||"";
+document.getElementById("lastName").value=state.data.lastName||"";
+document.getElementById("jobTitle").value=state.data.jobTitle||"";
+document.getElementById("email").value=state.data.email||"";
+document.getElementById("phone").value=state.data.phone||"";
+document.getElementById("address").value=state.data.address||"";
+document.getElementById("website").value=state.data.website||"";
+document.getElementById("linkedin").value=state.data.linkedin||"";
+document.getElementById("github").value=state.data.github||"";
+document.getElementById("twitter").value=state.data.twitter||"";
+document.getElementById("instagram").value=state.data.instagram||"";
+document.getElementById("summary").value=state.data.summary||"";
+document.getElementById("skills").value=state.data.skills||"";
+document.getElementById("interests").value=state.data.interests||"";
+
+if(state.data.photo){
+document.getElementById("photoPreview").src=state.data.photo;
+document.getElementById("photoPreview").style.display="block";
+document.getElementById("photoUpload").classList.add("has-photo");
+}
+
+renderExperienceList();renderEducationList();renderLanguagesList();renderCertificationsList();renderProjectsList();renderReferencesList();
+updateTemplateSelector();updatePaletteSelector();
+
+sections.forEach(s=>{
+document.getElementById(`sec-${s.id}`).checked=state.visibleSections.includes(s.id);
+document.getElementById(`section-${s.id}`).style.display=state.visibleSections.includes(s.id)?"block":"none";
+});
+
+updateTranslations();
+updateScore();
+}
+
+function saveToStorage(){
+try{localStorage.setItem('cvBuilderState',JSON.stringify(state));}catch(e){}
+}
+
+function loadFromStorage(){
+try{
+const saved=localStorage.getItem('cvBuilderState');
+if(saved){
+const parsed=JSON.parse(saved);
+state={...state,...parsed};
+if(parsed.data)state.data={...state.data,...parsed.data};
+}
+}catch(e){}
+}
+</script>
+</body>
+</html>
